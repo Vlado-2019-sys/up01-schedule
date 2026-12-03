@@ -24,3 +24,7 @@ class Lesson:
                 raise ValueError("Введите время в формате ЧЧ:ММ, например 09:00.")
         if self.start >= self.end:
             raise ValueError("Окончание должно быть позже начала.")
+
+    def overlaps(self, other):
+        return (self.day == other.day and self.start < other.end
+                and self.end > other.start)
