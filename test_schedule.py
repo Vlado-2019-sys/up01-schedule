@@ -25,3 +25,14 @@ class Intervals(unittest.TestCase):
         self.assertTrue(a.overlaps(replace(a, start="09:30", end="10:00")))
         self.assertFalse(a.overlaps(replace(a, start="10:30", end="11:00")))
         self.assertFalse(a.overlaps(replace(a, day=2)))
+
+
+class Storage(unittest.TestCase):
+    def test_schema(self):
+        import database
+        self.assertTrue(hasattr(database, "connect"))
+        db = database.connect(":memory:")
+        self.addCleanup(db.close)
+        self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
+        keys = db.execute("PRAGMA foreign_key_list(lessons)").fetchall()
+        self.assertEqual({row[2] for row in keys}, set(database.TABLES))
