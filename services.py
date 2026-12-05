@@ -1,0 +1,30 @@
+from dataclasses import astuple
+
+from database import TABLES
+from models import Lesson
+
+
+class ScheduleService:
+    def __init__(self, db):
+        self.db = db
+
+    def catalog(self, table):
+        if table not in TABLES:
+            raise ValueError("Неизвестный справочник.")
+        return dict(self.db.execute(f"SELECT id, name FROM {table} ORDER BY name"))
+
+    def change(self, table, name, key=None):
+        items = self.catalog(table)
+        with self.db:
+            if name is None:
+                self.db.execute(f"DELETE FROM {table} WHERE id=?", (key,))
+                return
+            name = " ".join(name.split())
+            if not name or any(v.casefold() == name.casefold()
+                               for k, v in items.items() if k != key):
+                raise ValueError("Нужно непустое уникальное название.")
+            if key is None:
+                self.db.execute(f"INSERT INTO {table}(name) VALUES (?)", (name,))
+            else:
+                self.db.execute(f"UPDATE {table} SET name=? WHERE id=?",
+                                (name, key))

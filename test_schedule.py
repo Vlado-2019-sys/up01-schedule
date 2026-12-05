@@ -36,3 +36,25 @@ class Storage(unittest.TestCase):
         self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         keys = db.execute("PRAGMA foreign_key_list(lessons)").fetchall()
         self.assertEqual({row[2] for row in keys}, set(database.TABLES))
+
+
+class Schedule(unittest.TestCase):
+    def setUp(self):
+        import database
+        import services
+        self.assertTrue(hasattr(services, "ScheduleService"))
+        db = database.connect(":memory:")
+        self.addCleanup(db.close)
+        self.s = services.ScheduleService(db)
+        for table in database.TABLES:
+            for name in ("А", "Б"):
+                self.s.change(table, name)
+
+    def test_catalog(self):
+        self.s.change("groups", " В ", 1)
+        self.assertEqual(self.s.catalog("groups")[1], "В")
+        for value in (" в ", " "):
+            with self.assertRaises(ValueError):
+                self.s.change("groups", value)
+        self.s.change("groups", None, 1)
+        self.assertNotIn(1, self.s.catalog("groups"))
