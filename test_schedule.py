@@ -58,3 +58,15 @@ class Schedule(unittest.TestCase):
                 self.s.change("groups", value)
         self.s.change("groups", None, 1)
         self.assertNotIn(1, self.s.catalog("groups"))
+
+    def test_save(self):
+        self.assertTrue(hasattr(self.s, "save"))
+        self.s.save(example())
+        self.assertEqual(self.s.lessons(), [replace(example(), id=1)])
+
+    def test_used_group(self):
+        import sqlite3
+        self.s.save(example())
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.s.change("groups", None, 1)
+        self.assertIn(1, self.s.catalog("groups"))

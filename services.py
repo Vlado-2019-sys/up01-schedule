@@ -28,3 +28,15 @@ class ScheduleService:
             else:
                 self.db.execute(f"UPDATE {table} SET name=? WHERE id=?",
                                 (name, key))
+
+    def lessons(self):
+        rows = self.db.execute("""SELECT day, start, end, subject,
+            group_id, teacher_id, room_id, id FROM lessons""")
+        return [Lesson(*row) for row in rows]
+
+    def save(self, lesson):
+        lesson.validate()
+        with self.db:
+            self.db.execute("""INSERT INTO lessons
+                (day,start,end,subject,group_id,teacher_id,room_id)
+                VALUES (?,?,?,?,?,?,?)""", astuple(lesson)[:-1])
