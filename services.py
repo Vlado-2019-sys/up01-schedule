@@ -36,6 +36,15 @@ class ScheduleService:
 
     def save(self, lesson):
         lesson.validate()
+        for old in self.lessons():
+            if old.id == lesson.id or not old.overlaps(lesson):
+                continue
+            for field, label in (("group_id", "Группа"),
+                                 ("teacher_id", "Преподаватель"),
+                                 ("room_id", "Аудитория")):
+                if getattr(old, field) == getattr(lesson, field):
+                    raise ValueError(f"{label} уже занят(а) в это время. "
+                                     f"{old.subject}, {old.start}–{old.end}")
         with self.db:
             self.db.execute("""INSERT INTO lessons
                 (day,start,end,subject,group_id,teacher_id,room_id)

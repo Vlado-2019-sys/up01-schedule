@@ -70,3 +70,24 @@ class Schedule(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.s.change("groups", None, 1)
         self.assertIn(1, self.s.catalog("groups"))
+
+    def conflict(self, **changes):
+        self.s.save(example())
+        other = Lesson(1, "10:00", "11:00", "Физика", 2, 2, 2)
+        with self.assertRaises(ValueError):
+            self.s.save(replace(other, **changes))
+        self.assertEqual(len(self.s.lessons()), 1)
+
+    def test_group(self):
+        self.conflict(group_id=1)
+
+    def test_teacher(self):
+        self.conflict(teacher_id=1)
+
+    def test_room(self):
+        self.conflict(room_id=1)
+
+    def test_parallel(self):
+        self.s.save(example())
+        self.s.save(Lesson(1, "09:00", "10:00", "Физика", 2, 2, 2))
+        self.assertEqual(len(self.s.lessons()), 2)
