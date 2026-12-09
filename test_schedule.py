@@ -91,3 +91,21 @@ class Schedule(unittest.TestCase):
         self.s.save(example())
         self.s.save(Lesson(1, "09:00", "10:00", "Физика", 2, 2, 2))
         self.assertEqual(len(self.s.lessons()), 2)
+
+    def test_edit(self):
+        self.s.save(example())
+        changed = replace(example(), id=1, subject="Физика")
+        self.s.save(changed)
+        self.assertEqual(self.s.lessons(), [changed])
+
+    def test_rejected_edit(self):
+        self.s.save(example())
+        self.s.save(replace(example(), day=2))
+        with self.assertRaises(ValueError):
+            self.s.save(replace(example(), id=2))
+        self.assertEqual(self.s.lessons()[1].day, 2)
+
+    def test_delete(self):
+        self.s.save(example())
+        self.s.delete(1)
+        self.assertFalse(self.s.lessons())

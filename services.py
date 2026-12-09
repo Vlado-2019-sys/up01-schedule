@@ -46,6 +46,15 @@ class ScheduleService:
                     raise ValueError(f"{label} уже занят(а) в это время. "
                                      f"{old.subject}, {old.start}–{old.end}")
         with self.db:
+            if lesson.id is not None:
+                self.db.execute("""UPDATE lessons SET day=?, start=?, end=?,
+                    subject=?, group_id=?, teacher_id=?, room_id=? WHERE id=?""",
+                                astuple(lesson))
+                return
             self.db.execute("""INSERT INTO lessons
                 (day,start,end,subject,group_id,teacher_id,room_id)
                 VALUES (?,?,?,?,?,?,?)""", astuple(lesson)[:-1])
+
+    def delete(self, key):
+        with self.db:
+            self.db.execute("DELETE FROM lessons WHERE id=?", (key,))
