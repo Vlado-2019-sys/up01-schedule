@@ -29,10 +29,17 @@ class ScheduleService:
                 self.db.execute(f"UPDATE {table} SET name=? WHERE id=?",
                                 (name, key))
 
-    def lessons(self):
+    def lessons(self, query="", **filters):
         rows = self.db.execute("""SELECT day, start, end, subject,
-            group_id, teacher_id, room_id, id FROM lessons""")
-        return [Lesson(*row) for row in rows]
+            group_id, teacher_id, room_id, id FROM lessons ORDER BY day, start, id""")
+        result = []
+        for row in rows:
+            lesson = Lesson(*row)
+            if query.strip().casefold() not in lesson.subject.casefold():
+                continue
+            if all(getattr(lesson, k) == v for k, v in filters.items()):
+                result.append(lesson)
+        return result
 
     def save(self, lesson):
         lesson.validate()

@@ -109,3 +109,17 @@ class Schedule(unittest.TestCase):
         self.s.save(example())
         self.s.delete(1)
         self.assertFalse(self.s.lessons())
+
+    def test_search(self):
+        self.s.save(example())
+        self.s.save(replace(example(), day=2, subject="Физика"))
+        self.assertEqual(self.s.lessons("ФИЗ")[0].day, 2)
+        self.assertFalse(self.s.lessons("Физ", day=1))
+        for field in ("group_id", "teacher_id", "room_id"):
+            self.assertFalse(self.s.lessons(**{field: 2}))
+
+    def test_sort(self):
+        self.s.save(replace(example(), day=3))
+        self.s.save(example())
+        self.s.save(replace(example(), start="07:00", end="08:30"))
+        self.assertEqual([x.id for x in self.s.lessons()], [3, 2, 1])
