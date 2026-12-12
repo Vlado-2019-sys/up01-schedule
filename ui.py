@@ -171,4 +171,46 @@ class Window:
         return form
 
     def catalogs(self):
-        pass
+        win = tk.Toplevel(self.root)
+        win.title("Справочники")
+        win.transient(self.root)
+        win.grab_set()
+        for table, label in zip(TABLES, LABELS):
+            self.panel(win, table, label)
+        return win
+
+    def panel(self, win, table, label):
+        frame = ttk.LabelFrame(win, text=label, padding=8)
+        frame.pack(side="left", padx=5, pady=10)
+        box = tk.Listbox(frame, width=30, exportselection=False)
+        box.pack()
+        items = self.s.catalog(table)
+        box.insert("end", *items.values())
+
+        def change(mode):
+            key = None
+            if mode != "Добавить":
+                if not box.curselection():
+                    messagebox.showinfo(label, "Выберите запись.", parent=win)
+                    return
+                key = list(items)[box.curselection()[0]]
+            if mode == "Удалить":
+                if not messagebox.askyesno(label, f"Удалить «{items[key]}»?",
+                                           parent=win):
+                    return
+                name = None
+            else:
+                name = simpledialog.askstring(mode, label, parent=win,
+                                              initialvalue=items.get(key, ""))
+                if name is None:
+                    return
+            if run(win, lambda: self.s.change(table, name, key)):
+                items.clear()
+                items.update(self.s.catalog(table))
+                box.delete(0, "end")
+                box.insert("end", *items.values())
+                self.reset()
+
+        for title in ("Добавить", "Изменить", "Удалить"):
+            ttk.Button(frame, text=title,
+                       command=lambda t=title: change(t)).pack(fill="x")

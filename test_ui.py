@@ -35,3 +35,8 @@ class Window(unittest.TestCase):
         form["save"].invoke()
         self.assertEqual(len(self.w.tree.get_children()), 2)
         self.assertEqual(self.s.lessons()[1].subject, "Физика")
+
+    def test_catalog_window(self):
+        win = self.w.catalogs()
+        self.assertIsInstance(win, tk.Toplevel)
+        self.assertEqual(len(win.winfo_children()), 3)
