@@ -123,3 +123,26 @@ class Schedule(unittest.TestCase):
         self.s.save(example())
         self.s.save(replace(example(), start="07:00", end="08:30"))
         self.assertEqual([x.id for x in self.s.lessons()], [3, 2, 1])
+
+
+class Persistence(unittest.TestCase):
+    def test_reopen(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from database import TABLES, connect
+        from services import ScheduleService
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test.db"
+            db = connect(path)
+            service = ScheduleService(db)
+            for table in TABLES:
+                service.change(table, "А")
+            service.save(example())
+            db.close()
+            db = connect(path)
+            try:
+                self.assertEqual(ScheduleService(db).lessons(),
+                                 [replace(example(), id=1)])
+            finally:
+                db.close()
