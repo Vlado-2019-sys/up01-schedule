@@ -11,7 +11,8 @@ class ScheduleService:
     def catalog(self, table):
         if table not in TABLES:
             raise ValueError("Неизвестный справочник.")
-        return dict(self.db.execute(f"SELECT id, name FROM {table} ORDER BY name"))
+        sql = f"SELECT id, name FROM {table} ORDER BY name"
+        return dict(self.db.execute(sql))
 
     def change(self, table, name, key=None):
         items = self.catalog(table)
@@ -24,14 +25,16 @@ class ScheduleService:
                                for k, v in items.items() if k != key):
                 raise ValueError("Нужно непустое уникальное название.")
             if key is None:
-                self.db.execute(f"INSERT INTO {table}(name) VALUES (?)", (name,))
+                sql = f"INSERT INTO {table}(name) VALUES (?)"
+                self.db.execute(sql, (name,))
             else:
                 self.db.execute(f"UPDATE {table} SET name=? WHERE id=?",
                                 (name, key))
 
     def lessons(self, query="", **filters):
         rows = self.db.execute("""SELECT day, start, end, subject,
-            group_id, teacher_id, room_id, id FROM lessons ORDER BY day, start, id""")
+            group_id, teacher_id, room_id, id FROM lessons
+            ORDER BY day, start, id""")
         result = []
         for row in rows:
             lesson = Lesson(*row)
@@ -55,7 +58,8 @@ class ScheduleService:
         with self.db:
             if lesson.id is not None:
                 self.db.execute("""UPDATE lessons SET day=?, start=?, end=?,
-                    subject=?, group_id=?, teacher_id=?, room_id=? WHERE id=?""",
+                    subject=?, group_id=?, teacher_id=?, room_id=?
+                    WHERE id=?""",
                                 astuple(lesson))
                 return
             self.db.execute("""INSERT INTO lessons

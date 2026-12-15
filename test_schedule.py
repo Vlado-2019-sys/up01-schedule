@@ -8,7 +8,8 @@ class Rules(unittest.TestCase):
     def test_invalid_input(self):
         self.assertTrue(hasattr(Lesson, "validate"))
         for changes in (dict(day=8), dict(subject=" "), dict(start="9:00"),
-                        dict(end="24:00"), dict(end="09:00"), dict(end="08:59")):
+                        dict(end="24:00"), dict(end="09:00"),
+                        dict(end="08:59")):
             with self.assertRaises(ValueError):
                 replace(example(), **changes).validate()
         example().validate()

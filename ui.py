@@ -18,7 +18,7 @@ def run(parent, action):
     except ValueError as error:
         text = str(error)
     except sqlite3.IntegrityError:
-        text = "Проверьте связи со справочниками. Занятую запись удалить нельзя."
+        text = "Проверьте связи. Занятую запись удалить нельзя."
     except sqlite3.Error as error:
         text = f"Ошибка базы данных. {error}"
     messagebox.showerror("Расписание", text, parent=parent)
@@ -143,7 +143,8 @@ class Window:
         labels = ("День", *LABELS, "Дисциплина", "Начало", "Окончание")
         keys = (*FIELDS, "subject", "start", "end")
         for i, (k, label) in enumerate(zip(keys, labels)):
-            ttk.Label(win, text=label).grid(row=i, column=0, padx=12, sticky="w")
+            ttk.Label(win, text=label).grid(
+                row=i, column=0, padx=12, sticky="w")
             if i < 4:
                 items = self.data[i]
                 box = ttk.Combobox(win, values=list(items.values()),
