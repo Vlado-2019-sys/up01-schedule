@@ -3,17 +3,19 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-from database import connect
-from services import ScheduleService
-from ui import Window
+from app.database import connect
+from app.services import ScheduleService
+from app.interface import Window
 
 
 def main():
     root = tk.Tk()
     root.withdraw()
     try:
-        db = connect(Path(__file__).with_name("schedule.db"))
-    except sqlite3.Error as error:
+        folder = Path(__file__).resolve().parent / "data"
+        folder.mkdir(exist_ok=True)
+        db = connect(folder / "database.db")
+    except (OSError, sqlite3.Error) as error:
         messagebox.showerror("Не удалось открыть базу", str(error))
         root.destroy()
         return

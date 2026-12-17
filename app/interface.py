@@ -4,8 +4,8 @@ import sqlite3
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
-from database import TABLES
-from models import DAYS, Lesson
+from app.database import TABLES
+from app.models import DAYS, Lesson
 
 LABELS = ("Группа", "Преподаватель", "Аудитория")
 FIELDS = ("day", "group_id", "teacher_id", "room_id")

@@ -1,14 +1,14 @@
 import tkinter as tk
 import unittest
 
-from database import TABLES, connect
-from models import Lesson
-from services import ScheduleService
+from app.database import TABLES, connect
+from app.models import Lesson
+from app.services import ScheduleService
 
 
 class Window(unittest.TestCase):
     def setUp(self):
-        import ui
+        from app import interface as ui
         self.assertTrue(hasattr(ui, "Window"))
         root = tk.Tk()
         root.withdraw()

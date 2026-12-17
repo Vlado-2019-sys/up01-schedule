@@ -1,36 +1,15 @@
 import unittest
 from dataclasses import replace
 
-from models import Lesson
+from app.models import Lesson
 
 
-class Rules(unittest.TestCase):
-    def test_invalid_input(self):
-        self.assertTrue(hasattr(Lesson, "validate"))
-        for changes in (dict(day=8), dict(subject=" "), dict(start="9:00"),
-                        dict(end="24:00"), dict(end="09:00"),
-                        dict(end="08:59")):
-            with self.assertRaises(ValueError):
-                replace(example(), **changes).validate()
-        example().validate()
-
-
-def example():
-    return Lesson(1, "09:00", "10:30", "Математика", 1, 1, 1)
-
-
-class Intervals(unittest.TestCase):
-    def test_intervals(self):
-        a = example()
-        self.assertTrue(hasattr(a, "overlaps"))
-        self.assertTrue(a.overlaps(replace(a, start="09:30", end="10:00")))
-        self.assertFalse(a.overlaps(replace(a, start="10:30", end="11:00")))
-        self.assertFalse(a.overlaps(replace(a, day=2)))
+from tests.test_validators import example
 
 
 class Storage(unittest.TestCase):
     def test_schema(self):
-        import database
+        from app import database
         self.assertTrue(hasattr(database, "connect"))
         db = database.connect(":memory:")
         self.addCleanup(db.close)
@@ -41,8 +20,8 @@ class Storage(unittest.TestCase):
 
 class Schedule(unittest.TestCase):
     def setUp(self):
-        import database
-        import services
+        from app import database
+        from app import services
         self.assertTrue(hasattr(services, "ScheduleService"))
         db = database.connect(":memory:")
         self.addCleanup(db.close)
@@ -130,8 +109,8 @@ class Persistence(unittest.TestCase):
     def test_reopen(self):
         from tempfile import TemporaryDirectory
         from pathlib import Path
-        from database import TABLES, connect
-        from services import ScheduleService
+        from app.database import TABLES, connect
+        from app.services import ScheduleService
 
         with TemporaryDirectory() as folder:
             path = Path(folder) / "test.db"

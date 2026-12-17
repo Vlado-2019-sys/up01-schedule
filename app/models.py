@@ -1,5 +1,6 @@
-import re
 from dataclasses import dataclass
+
+from app.validators import validate_lesson
 
 DAYS = ("Понедельник", "Вторник", "Среда", "Четверг", "Пятница",
         "Суббота", "Воскресенье")
@@ -17,13 +18,7 @@ class Lesson:
     id: int | None = None
 
     def validate(self):
-        if self.day not in range(1, 8) or not self.subject.strip():
-            raise ValueError("Укажите день и дисциплину.")
-        for value in (self.start, self.end):
-            if not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", value):
-                raise ValueError("Формат времени ЧЧ:ММ, например 09:00.")
-        if self.start >= self.end:
-            raise ValueError("Окончание должно быть позже начала.")
+        validate_lesson(self)
 
     def overlaps(self, other):
         return (self.day == other.day and self.start < other.end

@@ -1,7 +1,7 @@
 from dataclasses import astuple
 
-from database import TABLES
-from models import Lesson
+from app.database import TABLES
+from app.models import Lesson
 
 
 class ScheduleService:
